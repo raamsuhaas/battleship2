@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="Play Battleship against a computer opponent. Deploy your fleet, hunt the enemy, and win the naval battle." />
+  <meta name="theme-color" content="#050e1b" />
+  <title>Battleship — Naval Combat</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%23071224'/%3E%3Ccircle cx='50' cy='50' r='26' fill='none' stroke='%2338d2ff' stroke-width='9'/%3E%3Ccircle cx='50' cy='50' r='8' fill='%2338d2ff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">⚓</span>
+        <div class="brand-text">
+          <h1>BATTLESHIP</h1>
+          <p>Naval combat · you vs. the computer</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="sound-btn" class="btn ghost sound-btn" aria-pressed="true">🔊<span>Sound</span></button>
+        <button type="button" id="new-game-btn" class="btn ghost">↺ New Game</button>
+      </div>
+    </header>
+
+    <div class="statusbar" id="statusbar" data-tone="" role="status" aria-live="polite">
+      <span class="status-icon" id="status-icon" aria-hidden="true">⚓</span>
+      <span class="status-text" id="status-text">Preparing the fleet…</span>
+    </div>
+
+    <main class="boards">
+      <section class="panel" id="player-panel" aria-label="Your fleet">
+        <div class="panel-head">
+          <h2>Your fleet</h2>
+          <span class="turn-badge" id="player-badge">SETUP</span>
+        </div>
+        <div class="board-shell">
+          <div class="col-labels" aria-hidden="true">
+            <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span>
+            <span>F</span><span>G</span><span>H</span><span>I</span><span>J</span>
+          </div>
+          <div class="row-labels" aria-hidden="true">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+            <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+          </div>
+          <div class="board" id="player-board" role="group" aria-label="Your waters"></div>
+        </div>
+        <div class="fleet" id="player-fleet" aria-label="Your ship status"></div>
+      </section>
+
+      <section class="panel" id="enemy-panel" aria-label="Enemy waters">
+        <div class="panel-head">
+          <h2>Enemy waters</h2>
+          <span class="turn-badge" id="enemy-badge">STANDBY</span>
+        </div>
+        <div class="board-shell">
+          <div class="col-labels" aria-hidden="true">
+            <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span>
+            <span>F</span><span>G</span><span>H</span><span>I</span><span>J</span>
+          </div>
+          <div class="row-labels" aria-hidden="true">
+            <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+            <span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+          </div>
+          <div class="board" id="enemy-board" role="group" aria-label="Enemy waters"></div>
+        </div>
+        <div class="fleet" id="enemy-fleet" aria-label="Enemy ship status"></div>
+      </section>
+    </main>
+
+    <section class="dock" id="placement-dock" aria-label="Fleet deployment">
+      <div class="dock-head">
+        <div>
+          <h3>⚓ Deploy your fleet</h3>
+          <p>Click a ship, then click your waters. Press <kbd>R</kbd> or right-click to rotate. Sink all 5 enemy ships to win.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Computer difficulty">
+          <span class="seg-label">Enemy AI</span>
+          <button type="button" data-difficulty="easy" aria-pressed="false">Easy</button>
+          <button type="button" data-difficulty="normal" class="active" aria-pressed="true">Normal</button>
+          <button type="button" data-difficulty="hard" aria-pressed="false">Hard</button>
+        </div>
+      </div>
+      <div class="ship-dock" id="ship-dock"></div>
+      <div class="dock-actions">
+        <span class="dock-note">Tip: the AI hunts your ships smarter on Hard.</span>
+        <div class="dock-buttons">
+          <button type="button" id="rotate-btn" class="btn ghost">↻ Rotate · H</button>
+          <button type="button" id="random-btn" class="btn ghost">🎲 Random</button>
+          <button type="button" id="clear-btn" class="btn ghost">Clear</button>
+          <button type="button" id="start-btn" class="btn primary">Start Battle</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Battleship · A classic naval strategy game. Find the enemy fleet before it finds yours.</p>
+    </footer>
+  </div>
+
+  <div class="overlay is-hidden" id="overlay" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-hidden="true">
+    <div class="modal" id="result-modal">
+      <div class="modal-icon" id="result-icon" aria-hidden="true">🏆</div>
+      <h2 id="result-title">Victory</h2>
+      <p class="sub" id="result-sub"></p>
+      <div class="stat-grid" id="result-stats"></div>
+      <div class="modal-actions">
+        <button type="button" id="play-again-btn" class="btn primary">⚓ Play Again</button>
+        <button type="button" id="setup-btn" class="btn ghost">Change Layout</button>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <p style="text-align:center;padding:24px">This game requires JavaScript to run.</p>
+  </noscript>
+  <script src="game.js" defer></script>
+</body>
+</html>
